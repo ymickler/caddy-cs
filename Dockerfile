@@ -1,7 +1,7 @@
 # Caddy with the CrowdSec bouncer (HTTP handler). Renovate bumps both FROM tags and the module version.
 FROM caddy:2.11.9-builder AS builder
 # renovate: datasource=go depName=github.com/hslatman/caddy-crowdsec-bouncer
-ARG BOUNCER_VERSION=v0.15.0
+ARG BOUNCER_VERSION=v0.15.2
 RUN xcaddy build --with github.com/hslatman/caddy-crowdsec-bouncer/http@${BOUNCER_VERSION}
 
 FROM caddy:2.11.9
