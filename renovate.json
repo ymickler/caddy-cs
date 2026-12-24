@@ -7,6 +7,8 @@
   "description": "Unattended mode: no pull requests, no issues. Updates are tested on a renovate/* branch (CI build + smoke test) and fast-forwarded into main on success.",
   "dependencyDashboard": false,
   "automergeType": "branch",
+  "rebaseWhen": "behind-base-branch",
+  "separateMultipleMajor": false,
   "customManagers": [
     {
       "customType": "regex",
