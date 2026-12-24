@@ -1,7 +1,7 @@
 name: build
 on:
   push:
-    # main: build + publish; renovate/*: build + smoke test only (status check for Renovate branch automerge)
+    # main: build + publish (see "Decide whether to publish"); renovate/*: build + smoke test only (status check for Renovate branch automerge)
     branches: [main, "renovate/**"]
     paths: [Dockerfile, .github/workflows/build.yml, .github/scripts/**]
   schedule:
@@ -21,6 +21,23 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0   # needed to diff against the previous main commit
+      # A push that leaves Dockerfile and release scripts untouched (e.g. an action update) is only tested.
+      # Schedule, manual runs and an unknown previous commit always publish.
+      - name: Decide whether to publish
+        id: p
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          publish=false
+          if [ "$GITHUB_REF" = refs/heads/main ]; then
+            publish=true
+            if [ "$GITHUB_EVENT_NAME" = push ] && git diff --quiet "$BEFORE" "$GITHUB_SHA" -- Dockerfile .github/scripts; then
+              publish=false
+            fi
+          fi
+          echo "publish=$publish" >> "$GITHUB_OUTPUT"
       - name: Read versions from Dockerfile
         id: v
         run: |
@@ -44,7 +61,7 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Push
-        if: github.ref == 'refs/heads/main'
+        if: steps.p.outputs.publish == 'true'
         uses: docker/build-push-action@v6
         with:
           context: .
@@ -54,7 +71,7 @@ jobs:
             ${{ env.IMAGE }}:${{ steps.v.outputs.caddy }}-cs${{ steps.v.outputs.bouncer }}
             ${{ env.IMAGE }}:latest
       - name: Release with upstream notes (only for new versions)
-        if: github.ref == 'refs/heads/main'
+        if: steps.p.outputs.publish == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           CADDY: ${{ steps.v.outputs.caddy }}

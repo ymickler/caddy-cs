@@ -9,8 +9,8 @@ The image contains no configuration and no secrets. It is never swapped automati
 run `caddy validate` with the real Caddyfile first; rollback = previous tag.
 
 ## Updates (unattended)
-- Renovate runs without pull requests or issues (both are disabled in this repository). Each update is pushed to a `renovate/*` branch,
-  built and smoke-tested by CI there, and fast-forwarded into `main` only when green; `main` then publishes the image.
+- Renovate runs without pull requests or issues. Pull requests stay enabled (collaborators only) because Renovate fails without them. Each update is pushed to a `renovate/*` branch,
+  built and smoke-tested by CI there, and fast-forwarded into `main` only when green; `main` then publishes the image if the Dockerfile or release scripts changed.
 - Caddy and bouncer: patch and minor updates are applied automatically, major updates (e.g. Caddy 3) are disabled.
 - GitHub Actions updates are applied automatically after a green CI build.
 - The scheduled weekly build picks up patched base images for the same Caddy version (no new release).
